@@ -1,0 +1,36 @@
+Application 4
+Problem Statement
+Given a Directed Graph with N nodes, find the minimum number of edges to delete from the graph so that it becomes a DAG.
+
+N <= 20
+
+Key Property of DAG
+A key property of a Directed Acyclic Graph (DAG) is that it has a topological ordering. This means that for any valid ordering of nodes a1, a2, a3, ..., there should be no edge directed from aj to ai where j > i.
+
+Approach Using DP
+To convert the given graph into a DAG, assume we have a permutation a1, a2, a3, ... that represents a valid topological ordering of the graph. We must delete all edges from aj -> ai where j > i.
+
+We can solve this problem using rec(mask), where:
+
+mask is a bitmask representing the set of nodes that have been chosen in the topological ordering.
+If we add a node i to the current ordering, we must remove all edges from i -> j where j is already included in mask.
+int rec(int mask) {
+    if (mask == (1 << n) - 1) return 0; // All nodes chosen in topological order
+    if (dp[mask] != -1) return dp[mask];
+
+    int ans = 1e9;
+    for (int i = 0; i < n; i++) {
+        if ((mask >> i) & 1) continue; // Node i already in mask
+
+        int newMask = mask | (1 << i);
+        int removeEdges = 0;
+        for (int j = 0; j < n; j++) {
+            if (((mask >> j) & 1) && adj[i][j]) {
+                removeEdges++; // Count edges i → j that must be removed
+            }
+        }
+        ans = min(ans, removeEdges + rec(newMask));
+    }
+
+    return dp[mask] = ans;
+}
