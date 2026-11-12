@@ -16,11 +16,11 @@ At most, we can divide a number log2(X)
 // 1) Fill Lowest Prime Factor of number array
 // 2) For a number X, keep dividing by itself by lpf[X] and replacing X = X / lpf[X]
 
-vector<int> lpf(N + 1, 1);
-for (int i = 2; i <= 1e7 + 1; i++) {
+vector<int> lpf(maxn + 1, 1);
+for (int i = 2; i <= maxn; i++) {
     if (lpf[i] == 1) {
         lpf[i] = i;
-        for (int j = i * i; j <= 1e7 + 1; j += i) {
+        for (int j = i * i; j <= maxn; j += i) {
             lpf[j] = i;
         }
     }
