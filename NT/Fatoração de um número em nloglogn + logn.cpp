@@ -21,7 +21,7 @@ for (int i = 2; i <= maxn; i++) {
     if (lpf[i] == 1) {
         lpf[i] = i;
         for (int j = i * i; j <= maxn; j += i) {
-            lpf[j] = i;
+            if(lpf[j]==1) lpf[j] = i;
         }
     }
 }
