@@ -1,0 +1,15 @@
+#include <iostream>
+
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    long long a, b;
+    if (!(cin >> a >> b)) return 0;
+
+    cout << 2 * a + b << "\n";
+
+    return 0;
+}
