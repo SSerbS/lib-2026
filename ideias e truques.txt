@@ -1,0 +1,53 @@
+========================================================================
+              CHECKLIST DE IDEIAS E TRUQUES CLASSICOS (TRD)
+========================================================================
+
+1. TRANSFORMACOES & INVARIANTES
+- Valor muda com a posicao (+1/-1 por passo) -> Teste b[i] = a[i] - i ou a[i] + i.
+- Deixar array estritamente crescente (min ops) -> LNDS em b[i] = a[i] - i.
+- Distancia de Manhattan |x1-x2| + |y1-y2| -> Chebyshev: (x+y, x-y) desacopla eixos.
+- Operacoes em range [L, R] (+val) -> Difference Array: diff[L] += v, diff[R+1] -= v.
+- Soma/XOR de subarray [L, R] -> Prefix Sum/XOR: P[R] - P[L-1] (ou P[R] ^ P[L-1]).
+- Operacao reversivel ou destrutiva (ex: deletar arestas) -> Resolva de tras para frente (DSU).
+- Invariante de paridade / soma / XOR -> Checar se algo nunca muda antes de tentar construir.
+- Minimizar soma de |a[i] - x| -> x e a mediana de a. Minimizar soma de (a[i] - x)^2 -> media.
+
+2. BUSCA, GULOSO & CONTRIBUICAO
+- "Minimize o maximo" ou "Maximize o minimo" -> Busca Binaria na Resposta (checar monotonicidade).
+- Maximizar razao (sum A / sum B >= K) -> Busca Binaria em K: sum(A - K*B) >= 0.
+- Soma sobre todos os subarrays/subconjuntos -> Tecnica da Contribuicao (quanto cada elemento soma?).
+- Contar pares (i, j) com condicao -> Fixe j e conte quantos i < j servem (Map / BIT / SegTree).
+- Contar triplas (i, j, k) -> Fixe o do meio (j) e combine esquerda x direita.
+- Proximo maior/menor elemento ou retangulo maximo -> Monotonic Stack em O(N).
+- N <= 40 -> Meet in the Middle (dividir em 2 metades de N/2, ordenar/mapear e combinar).
+- Queries sem update (ou offline) -> Ordenar por R, Sweep Line ou Algoritmo de Mo.
+
+3. BITS & CONJUNTOS
+- Operacoes AND / OR / XOR -> Resolva cada bit independentemente (0 a 30).
+- Subarrays com AND/OR fixo -> A partir de L, o AND/OR muda no maximo O(log MAX) vezes.
+- Iterar submascaras de uma mask -> for (int s = m; s; s = (s-1)&m) -> Total O(3^N).
+- XOR maximo entre dois elementos -> Trie binaria (MSB -> LSB).
+- Soma de XOR em subconjuntos / independencia linear -> XOR Basis (Gaussian Elimination em F2).
+
+4. GRAFOS & ARVORES
+- Pesos apenas 0 e 1 -> 0-1 BFS (deque: 0 vai na frente, 1 vai atras).
+- Distancia ate o no especial mais proximo -> Multi-source BFS (coloque todas as fontes na fila).
+- Caminho com estado extra (ex: k cupons, paridade) -> Grafo em camadas (no = (u, estado)).
+- Queries em subarvore -> Euler Tour (achata subarvore em intervalo [tin[u], tout[u]]).
+- Mesclar sets/maps de filhos em arvore -> Small-to-Large (sempre insira o menor no maior, O(N log^2 N)).
+- Restricoes de diferenca (x_v - x_u <= w) -> Sistema de Diferencas (aresta u -> v peso w, Bellman-Ford/SPFA).
+- Condicoes booleanas (A ou B) -> 2-SAT (implicacoes ~A -> B e ~B -> A, SCC com Tarjan/Kosaraju).
+
+5. DP & MATEMATICA
+- Estado muito grande, mas resposta pequena -> Inverta estado e valor da DP (ex: Mochila com W=10^9 e V pequeno).
+- Valor esperado de uma soma -> Linearidade da Esperanca: E[X + Y] = E[X] + E[Y] (mesmo dependentes!).
+- Contar "pelo menos um" -> Total - "nenhum" (Complementar / Inclusao-Exclusao).
+- Soma de tamanhos <= N (ex: strings, graus, pesos) -> Ha no maximo O(sqrt(N)) tamanhos distintos.
+- Divisores / multiplos -> Crivo ou iterar multiplos (for j = i; j <= N; j += i) roda em O(N log N).
+- Produto/soma com piso floor(N / i) -> Ha apenas O(sqrt(N)) valores distintos (agrupar blocos).
+
+6. CHECKLIST DE TRAVAMENTO / WA
+- N pequeno? (N<=20: Bitmask | N<=40: MitM | N<=500: O(N^3) | N<=5000: O(N^2) | N<=2e5: O(N log N)).
+- Overflow? (int vs long long, multiplicacao antes do mod, (a % m + m) % m para negativos).
+- Casos de borda: N = 1, todos iguais, grafo desconexo, self-loops, multiarestas, resposta = 0.
+- TLE bobo: trocar endl por '\n', evitar unordered_map sem custom hash (hackeavel no CF).
