@@ -1,53 +1,41 @@
-//O(N+M logN) Caminho de um para todos. Pesos positivos.
-
-#include <iostream>
-#include <vector>
-#include <queue>
-#include <climits>
+#include <bits/stdc++.h>
 using namespace std;
 
-vector<int> dijkstra(vector<vector<pair<int,int>>>& adj, int src) {
+using ll = long long;
+const ll INF = 4e18;
 
-    int V = adj.size();
+// Dijkstra - O((N + M) log M) | Caminho minimo de src para todos (pesos w >= 0).
+// adj[u] = lista de {vizinho, peso}. Funciona 0-indexado (tam n) ou 1-indexado (tam n + 1).
+pair<vector<ll>, vector<int>> dijkstra(const vector<vector<pair<int, ll>>>& adj, int src) {
+    int n = adj.size();
+    vector<ll> dist(n, INF);
+    vector<int> parent(n, -1);
+    priority_queue<pair<ll, int>, vector<pair<ll, int>>, greater<pair<ll, int>>> pq;
 
-    // Min-heap (priority queue) storing pairs of (distance, node)
-    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
-
-    vector<int> dist(V, INT_MAX);
-
-    // Distance from source to itself is 0
     dist[src] = 0;
     pq.emplace(0, src);
 
-    // Process the queue until all reachable vertices are finalized
     while (!pq.empty()) {
-        auto top = pq.top();
+        auto [d, u] = pq.top();
         pq.pop();
+        if (d > dist[u]) continue;
 
-        int d = top.first;  
-        int u = top.second; 
-
-        // If this distance not the latest shortest one, skip it
-        if (d > dist[u])
-            continue;
-
-        // Explore all neighbors of the current vertex
-        for (auto &p : adj[u]) {
-            int v = p.first; 
-            int w = p.second; 
-
-            // If we found a shorter path to v through u, update it
+        for (auto [v, w] : adj[u]) {
             if (dist[u] + w < dist[v]) {
-                dist[v] = dist[u] + w;   
+                dist[v] = dist[u] + w;
+                parent[v] = u;
                 pq.emplace(dist[v], v);
             }
         }
     }
-
-    // Return the final shortest distances from the source
-    return dist;
+    return {dist, parent};
 }
 
-int main(){
-    
+// Reconstroi o caminho minimo de src ate dst (retorna {} se inalcancavel).
+vector<int> restore_path(int src, int dst, const vector<int>& parent) {
+    vector<int> path;
+    for (int v = dst; v != -1; v = parent[v]) path.push_back(v);
+    reverse(path.begin(), path.end());
+    if (path.empty() || path[0] != src) return {};
+    return path;
 }
