@@ -1,35 +1,33 @@
 Application 4
 Problem Statement
-Given a Directed Graph with N nodes, find the minimum number of edges to delete from the graph so that it becomes a DAG.
+Given a Directed Graph with N nodes, find the minimum number of edges to delete from the graph so that it becomes a DAG (Minimum Feedback Arc Set).
 
+Constraints
 N <= 20
 
 Key Property of DAG
-A key property of a Directed Acyclic Graph (DAG) is that it has a topological ordering. This means that for any valid ordering of nodes a1, a2, a3, ..., there should be no edge directed from aj to ai where j > i.
+A Directed Acyclic Graph (DAG) always has at least one topological ordering a_1, a_2, ..., a_N such that there is NO edge directed backward from a_j -> a_i for j > i.
 
-Approach Using DP
-To convert the given graph into a DAG, assume we have a permutation a1, a2, a3, ... that represents a valid topological ordering of the graph. We must delete all edges from aj -> ai where j > i.
+Approach Using DP — O(N * 2^N)
+Assume we build the topological ordering from left to right:
+- `mask` is the bitmask of nodes ALREADY placed earlier in the topological ordering.
+- Precompute `out_mask[i]` = bitmask of nodes `j` such that there is a directed edge `i -> j` (if multi-edges exist, keep `adj[i][j]` count instead).
+- When we place node `i` next (after all nodes in `mask`), any edge `i -> j` where `j` is ALREADY in `mask` points backward in the ordering and MUST be deleted!
+- Count of backward edges from `i` into `mask` is simply `__builtin_popcount(out_mask[i] & mask)` in O(1) (or a loop summing `adj[i][j]` if multi-edges exist).
 
-We can solve this problem using rec(mask), where:
+int out_mask[20]; // Precompute: if edge i -> j exists, out_mask[i] |= (1 << j)
+int dp[1 << 20];  // Initialize with -1
 
-mask is a bitmask representing the set of nodes that have been chosen in the topological ordering.
-If we add a node i to the current ordering, we must remove all edges from i -> j where j is already included in mask.
 int rec(int mask) {
-    if (mask == (1 << n) - 1) return 0; // All nodes chosen in topological order
+    if (mask == (1 << n) - 1) return 0; // All nodes placed in topological order
     if (dp[mask] != -1) return dp[mask];
 
     int ans = 1e9;
     for (int i = 0; i < n; i++) {
-        if ((mask >> i) & 1) continue; // Node i already in mask
+        if ((mask >> i) & 1) continue; // Node i already placed
 
-        int newMask = mask | (1 << i);
-        int removeEdges = 0;
-        for (int j = 0; j < n; j++) {
-            if (((mask >> j) & 1) && adj[i][j]) {
-                removeEdges++; // Count edges i → j that must be removed
-            }
-        }
-        ans = min(ans, removeEdges + rec(newMask));
+        int removeEdges = __builtin_popcount(out_mask[i] & mask);
+        ans = min(ans, removeEdges + rec(mask | (1 << i)));
     }
 
     return dp[mask] = ans;

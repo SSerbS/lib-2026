@@ -170,6 +170,7 @@ ll count_combinations(int W, const vector<int>& coins, ll mod = 1e9 + 7) {
     vector<ll> dp(W + 1, 0);
     dp[0] = 1;
     for (int c : coins) {
+        if (c <= 0) continue;
         for (int w = c; w <= W; w++) {
             dp[w] = (dp[w] + dp[w - c]) % mod;
         }
@@ -182,7 +183,7 @@ ll count_permutations(int W, const vector<int>& coins, ll mod = 1e9 + 7) {
     dp[0] = 1;
     for (int w = 1; w <= W; w++) {
         for (int c : coins) {
-            if (w >= c) dp[w] = (dp[w] + dp[w - c]) % mod;
+            if (c > 0 && w >= c) dp[w] = (dp[w] + dp[w - c]) % mod;
         }
     }
     return dp[W];
@@ -260,3 +261,63 @@ ll knapsack_groups(int W, const vector<vector<pair<int, ll>>>& groups) {
     }
     return dp[W];
 }
+
+// ============================================================================
+// 8. MEET-IN-THE-MIDDLE KNAPSACK (PESOS E VALORES GIGANTES, N <= 40)
+// ============================================================================
+// Utilidade: Quando W e val[i] são enormes (até ~10^18), inviabilizando DP por
+//            peso ou valor, mas N <= 40.
+// Lógica: Divide os itens em duas metades, gera todos os subconjuntos válidos
+//         de cada metade, filtra pares dominados na direita e faz busca binária.
+// Assinatura: knapsack_mitm(W, wt, val) -> valor máximo (assume wt[i] >= 0)
+// Complexidade: Tempo O(N * 2^(N/2)) | Espaço O(2^(N/2))
+ll knapsack_mitm(ll W, const vector<ll>& wt, const vector<ll>& val) {
+    int n = wt.size();
+    int mid = n / 2;
+
+    auto gen = [&](int l, int r) {
+        int len = r - l;
+        vector<pair<ll, ll>> res;
+        res.reserve(1 << len);
+        for (int mask = 0; mask < (1 << len); mask++) {
+            ll sw = 0, sv = 0;
+            bool ok = true;
+            for (int i = 0; i < len; i++) {
+                if ((mask >> i) & 1) {
+                    sw += wt[l + i];
+                    sv += val[l + i];
+                    if (sw > W) { ok = false; break; }
+                }
+            }
+            if (ok) res.emplace_back(sw, sv);
+        }
+        return res;
+    };
+
+    auto L = gen(0, mid);
+    auto R = gen(mid, n);
+    sort(R.begin(), R.end());
+
+    // Remove estados dominados: mantém pesos e valores estritamente crescentes
+    vector<pair<ll, ll>> cleanR;
+    cleanR.reserve(R.size());
+    for (auto [w, v] : R) {
+        if (!cleanR.empty() && cleanR.back().first == w) {
+            cleanR.back().second = max(cleanR.back().second, v);
+        } else if (cleanR.empty() || v > cleanR.back().second) {
+            cleanR.emplace_back(w, v);
+        }
+    }
+
+    ll ans = -INF;
+    for (auto [wL, vL] : L) {
+        ll rem = W - wL;
+        auto it = upper_bound(cleanR.begin(), cleanR.end(), make_pair(rem, INF));
+        if (it != cleanR.begin()) {
+            ans = max(ans, vL + prev(it)->second);
+        }
+    }
+    return ans;
+}
+
+} // namespace Knapsack

@@ -1,3 +1,6 @@
+#include <bits/stdc++.h>
+using namespace std;
+
 // Crivo de multiplos: para cada divisor d em [1, M], conta quantos
 // elementos de 'a' sao multiplos de d (trata duplicatas via freq[]).
 // Exige 0 <= a[i] <= M; se precisar listar os indices/valores, troque

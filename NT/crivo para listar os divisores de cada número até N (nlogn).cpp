@@ -1,3 +1,6 @@
+#include <bits/stdc++.h>
+using namespace std;
+
 // Lista todos os divisores de cada k em [1, n] em ordem crescente.
 // Memoria: ~14M ints p/ n=1e6 (~70MB); se n > 1e6 ou ML apertado,
 // use SPF + geracao de divisores sob demanda em O(d(x)).

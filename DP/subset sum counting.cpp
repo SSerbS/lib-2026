@@ -1,3 +1,6 @@
+#include <bits/stdc++.h>
+using namespace std;
+
 /*
  * Utilidade:
  *   Conta o número de subconjuntos de um vetor que possuem soma exata `s`,

@@ -1,3 +1,6 @@
+#include <bits/stdc++.h>
+using namespace std;
+
 /*
  * Utilidade:
  *   Verifica quais somas `s` (0 <= s <= max_sum) podem ser formadas por algum
@@ -29,6 +32,7 @@ vector<bool> subset_sum_bitset(const vector<int>& a, int max_sum) {
         }
     }
 
+    assert(max_sum >= 0 && max_sum < LEN);
     bitset<LEN> bs;
     bs[0] = 1;
     for (int x : a) {

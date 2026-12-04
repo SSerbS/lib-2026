@@ -1,14 +1,18 @@
-// complexidade temporal: O(sqrt(n))
-// complexidade espacial: O(qntdivisores(n))
+#include <bits/stdc++.h>
+using namespace std;
 
-vector<int> getdivisors(int n) {
-    vector<int> divisors;
-    for (int i = 1; i * i <= n; i++) {
+using ll = long long;
+
+// Lista todos os divisores de n JÁ ORDENADOS - Tempo: O(sqrt(n)) | Espaco: O(d(n))
+// Usa i <= n / i para evitar overflow em i * i mesmo para n ate 9 * 10^18.
+vector<ll> getdivisors(ll n) {
+    vector<ll> small_d, large_d;
+    for (ll i = 1; i <= n / i; i++) {
         if (n % i == 0) {
-            divisors.push_back(i);
-            if (i != n/i) divisors.push_back(n / i);
+            small_d.push_back(i);
+            if (i != n / i) large_d.push_back(n / i);
         }
     }
-
-    return divisors;
+    small_d.insert(small_d.end(), large_d.rbegin(), large_d.rend());
+    return small_d;
 }

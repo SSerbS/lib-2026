@@ -1,3 +1,8 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+using ll = long long;
+
 // Crivo de menor fator primo (SPF) para [0, n].
 // Seguro contra overflow em i*i via cast para ll; lpf[p] == p se primo.
 // build_spf(n) -> vector<int> | Tempo: O(N log log N), Espaco: O(N)

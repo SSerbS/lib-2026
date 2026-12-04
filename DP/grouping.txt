@@ -5,97 +5,72 @@ We have a class of N students, and they are asked to form teams of any size. If 
 Find the best way to form the teams so that maximum happiness can be generated. It is given that Happy[X][Y] = Happy[Y][X].
 
 Constraints
-N ≤ 15
--10^9 ≤ Happy[i][j] ≤ 10^9
+N <= 15
+-10^9 <= Happy[i][j] <= 10^9
+
 Solution
-We define rec(mask), where mask is a bitmask representation of students who are still unpaired. Each bit in mask is ON if the corresponding student has not been assigned to a team yet.
+We define rec(mask), where mask is a bitmask representation of students who are still unassigned. Each bit in mask is ON if the corresponding student has not been assigned to a team yet.
+
+Important Implementation Notes:
+1. Use `long long` (`ll`): with |Happy[i][j]| <= 10^9 and up to N*(N-1)/2 = 105 pairs, total happiness can reach ~10^11 (overflows 32-bit int).
+2. Avoid `dp[mask] != -1` sentinel collision: because weights can be negative, `-1` can be a valid DP value! Use a boolean `vis[mask]` array (or write it iteratively bottom-up).
 
 Recursive Breakdown
 Base Case:
+- If mask == 0, meaning all students are assigned to some team, return 0.
 
-If mask == 0, meaning all students are assigned to some team, return 0 since no more happiness can be generated.
 Transition (Iterating over Submasks):
+- Iterate over all non-empty submasks of mask, representing different ways of forming one team.
+- Add `happiness_of_mask[submask] + rec(mask ^ submask)` and take the maximum.
+- Symmetry speedup tip: to avoid counting the same partition in K! team orders, you can require `submask` to always include the lowest set bit of `mask`!
 
-We iterate over all possible submasks of mask, which represent different ways of forming a team.
-For each submask, we calculate its contribution to happiness using happiness_of_mask[submask] (which we will compute separately).
-Then, we recursively call rec(mask ^ submask), which processes the remaining students after assigning submask to a team.
-We take the maximum possible happiness by considering all possible ways to form teams.
-int rec(int mask) {
-    if (mask == 0) return 0; 
-    if (dp[mask] != -1) return dp[mask]; 
-    
-    int ans = 0;
-    
-    // Iterate over all submasks of mask to try forming different teams
+using ll = long long;
+const ll INF = 4e18;
+
+ll dp[1 << 15];
+bool vis[1 << 15];
+ll happiness_of_mask[1 << 15];
+
+ll rec(int mask) {
+    if (mask == 0) return 0;
+    if (vis[mask]) return dp[mask];
+    vis[mask] = true;
+
+    ll ans = -INF;
+    int pivot = mask & -mask; // Lowest set bit: forces team to include pivot (2x faster!)
+
+    // Iterate over all submasks of mask that contain 'pivot'
     for (int submask = mask; submask; submask = (submask - 1) & mask) {
-        int temp = happiness_of_mask[submask]; // Get happiness of current team
-        ans = max(ans, temp + rec(mask ^ submask)); // Try forming the team and solve for remaining students
+        if (!(submask & pivot)) continue;
+        ans = max(ans, happiness_of_mask[submask] + rec(mask ^ submask));
     }
-    
+
     return dp[mask] = ans;
 }
+
 Explanation of happiness_of_mask Calculation
-To compute happiness_of_mask[mask], we follow these steps:
+To compute happiness_of_mask[mask] in O(N * 2^N):
+1. Find the Most Significant Set Bit (MSB): `int msb = 31 - __builtin_clz(mask);`
+2. Add Happiness Contributions: for every other set bit `i < msb` in `mask`, add `Happy[msb][i]`.
+3. Use Previously Computed Value: add `happiness_of_mask[mask ^ (1 << msb)]`.
 
-Find the Most Significant Set Bit (MSB):
+Example: Computing happiness_of_mask for mask = 1001011_2
+Step 1: Identify MSB -> 1000000_2 (Position 6, 0-based)
+Step 2: Other set bits < 6 -> 0001011_2 (Positions 0, 1, 3) -> Add Happy[6][0] + Happy[6][1] + Happy[6][3]
+Step 3: Add happiness_of_mask[0001011_2]
 
-Identify the highest bit position in mask that is set to 1.
-This bit represents a student who is included in the current group.
-Add Happiness Contributions:
-
-For every other bit that is set in mask, add the happiness contribution between that bit (student) and the MSB student.
-Use Previously Computed Values:
-
-Remove the MSB from mask, leaving a smaller mask'.
-Add the precomputed happiness_of_mask[mask'] to the current happiness_of_mask[mask].
-This approach ensures that we efficiently compute happiness values for all possible groups by building on previously computed results.
-
-Example: Computing happiness_of_mask for mask = 1001011₂
-Step 1: Identify MSB
-Mask: 1001011₂
-MSB: 1000000₂ → Position 6 (0-based index)
-
-Step 2: Compute Contributions
-Other set bits: 0001011₂ → Positions 0, 1, 3
-
-Add Happy[6][0], Happy[6][1], and Happy[6][3] to the happiness value.
-Step 3: Use Previously Computed Value
-Remaining mask after removing MSB: 0001011₂
-
-Add happiness_of_mask[0001011₂] to the current computation.
-Thus,
-happiness_of_mask[1001011₂] = Happy[6][0] + Happy[6][1] + Happy[6][3] + happiness_of_mask[0001011₂]
-
-happiness_of_mask[0] = 0;  
-for (int mask = 1; mask < (1 << N); mask++) {  
-    int temp = -1;  
-    for (int i = 0; i < N; i++) {  
-        if ((mask >> i) & 1) {  
-            temp = i;  
-            break;  
-        }  
-    }  
-
-    happiness_of_mask[mask] = 0;  
-    for (int i = 0; i < N; i++) {  
-        if ((mask >> i) & 1) {  
-            happiness_of_mask[mask] += Happy[i][temp];  // Add happiness contribution  
-        }  
-    }  
-
-    happiness_of_mask[mask] += happiness_of_mask[mask ^ (1 << temp)];  // Use previously computed value  
+happiness_of_mask[0] = 0;
+for (int mask = 1; mask < (1 << N); mask++) {
+    int msb = 31 - __builtin_clz(mask);
+    ll sum = happiness_of_mask[mask ^ (1 << msb)];
+    for (int i = 0; i < msb; i++) {
+        if ((mask >> i) & 1) {
+            sum += Happy[msb][i];
+        }
+    }
+    happiness_of_mask[mask] = sum;
 }
 
 Time Complexity Analysis
-Computing happiness_of_mask:
-
-We iterate over all masks (2^N masks).
-For each mask, we iterate over at most N bits.
-Total Complexity: O(N * 2^N).
-Computing rec(mask):
-
-Each bit in mask has three possibilities:
-It is off in mask.
-It is on in mask but off in submask.
-It is on in both mask and submask.
-This results in O(3^N) complexity.
+- Computing happiness_of_mask: O(N * 2^N).
+- Computing rec(mask): Each bit in mask has 3 possibilities (off in mask; on in mask & off in submask; on in both) -> O(3^N) time, O(2^N) space.

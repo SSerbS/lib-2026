@@ -7,81 +7,66 @@ K * abs(A[i] - A[j]) * gcd(A[i], A[j])
 
 Find the Maximum Happiness score you can make by designing an ideal pairing.
 
+Constraints:
 N <= 10
-A[i] <= 10^6
+A[i] <= 10^6  (Note: single pair score can reach 10 * 10^6 * 10^6 = 10^13 -> MUST use long long!)
 
 Solution Approach
-We can keep the states as (level, mask), where:
+We keep the state as (mask), where:
+- mask represents the paired status of the 2*N players.
+- level (current board number, 1..N) is uniquely determined by mask:
+  level = 1 + (__builtin_popcount(mask) / 2)
 
-level represents the current board number.
-mask represents the visited status of players.
-Transition:
-We can choose two players who have not been paired yet.
-Pair them and move to the next recursive state.
-Time Complexity & Optimization
-The number of states is of the order O(n * 2^(2n)), and each transition involves choosing two players, which takes O(n^2). This initially results in an overall complexity of:
+By computing level from mask and only caching dp[mask], and iterating j > i to avoid testing both (i, j) and (j, i), we get O(N^2 * 2^(2N)):
 
-O(n^3 * 2^(2n))
+using ll = long long;
 
-However, level and mask are interdependent. We can compute level as:
-
-level = 1 + (number of set bits in mask / 2)
-
-By dropping level from caching, we reduce the state space, leading to an optimized complexity of:
-
-O(n^2 * 2^(2n))
-
-int rec(int level, int mask) {
+ll rec(int mask) {
+    int level = 1 + (__builtin_popcount(mask) / 2);
     if (level == n + 1) return 0;
     if (dp[mask] != -1) return dp[mask];
 
-    int ans = 0;
+    ll ans = 0;
 
     for (int i = 0; i < 2 * n; i++) {
-        for (int j = 0; j < 2 * n; j++) {
-            if (((mask >> i) & 1) == 0 && ((mask >> j) & 1) == 0 && i != j) {
-                int cost = (level) * (abs(arr[i] - arr[j])) * (__gcd(arr[i], arr[j]));
-                ans = max(ans, cost + rec(level + 1, mask | (1 << i) | (1 << j)));
+        if ((mask >> i) & 1) continue;
+        for (int j = i + 1; j < 2 * n; j++) {
+            if (((mask >> j) & 1) == 0) {
+                ll cost = 1LL * level * abs(arr[i] - arr[j]) * __gcd(arr[i], arr[j]);
+                ans = max(ans, cost + rec(mask | (1 << i) | (1 << j)));
             }
         }
     }
 
     return dp[mask] = ans;
 }
-Modification in Happiness Score
+
+--------------------------------------------------------------------------------
+Modification in Happiness Score (Order-Independent Pairing)
 In this version, the happiness score is modified to: abs(A[i] - A[j]) * gcd(A[i], A[j])
 
-Optimized Solution Approach
-Since K is removed, the order of pairing does not matter. If we pair (i, j) first and (x, y) next, or (x, y) first and (i, j) next, both will contribute the same happiness score:
+Optimized Solution Approach — O(N * 2^(2N))
+Since K (board number) is removed, the order in which pairs are formed does not matter!
+If we pair (i, j) first and (x, y) next, or (x, y) first and (i, j) next, both give the exact same total score.
 
-Happiness = abs(A[i] - A[j]) * gcd(A[i], A[j]) + abs(A[x] - A[y]) * gcd(A[x], A[y])
+Therefore, instead of O(N^2) transitions, we reduce transitions to O(N):
+- Always fix `i` as the FIRST unset (0) bit in `mask`!
+- Try pairing `i` with every other unset player `j > i`.
+This eliminates the N! redundant orderings of the N pairs and reduces time complexity to O(N * 2^(2N)).
 
-We can keep the state as (mask), where:
+Finding the First Unset Bit (Exact Bitwise Operation, No Float!):
+Use `__builtin_ctz(~mask)` (count trailing zeros of bitwise NOT of mask — exact CPU instruction, avoids floating-point `log2` precision issues).
 
-mask represents the visited status of players.
-Transition:
-Instead of O(n^2) transitions, we can reduce it to O(n).
-We fix the first player as the first unset bit in mask and then try to pair it with other available players.
-The overall time complexity is O(n * 2^(2n)).
-Why This Works:
-The order of pairing does not matter anymore.
-We can always fix the smallest available player (first off-bit in mask) and try pairing it with every other available player.
-This eliminates redundant state transitions.
-Finding the First Unset Bit:
-To efficiently determine the first unset bit in mask, we use bitwise operations:
-
-first_off_bit = log2(mask ^ (mask | (mask + 1)))
-
-int rec(int mask) {
+ll rec(int mask) {
     if (mask == (1 << (2 * n)) - 1) return 0;
     if (dp[mask] != -1) return dp[mask];
 
-    int ans = 0;
-    int i = log2(mask ^ (mask | (mask + 1)));
+    ll ans = 0;
+    int i = __builtin_ctz(~mask); // First unset (available) player
 
     for (int j = i + 1; j < 2 * n; j++) {
         if (((mask >> j) & 1) == 0) {
-            int cost = abs(arr[i] - arr[j]) * __gcd(arr[i], arr[j]);
+            ll cost = 1LL * abs(arr[i] - arr[j]) * __gcd(arr[i], arr[j]);
             ans = max(ans, cost + rec(mask | (1 << i) | (1 << j)));
         }
     }
